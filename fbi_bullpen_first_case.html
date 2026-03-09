@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FBI Bullpen: First Case</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-2: #111827;
+      --panel: rgba(17, 24, 39, 0.88);
+      --panel-2: rgba(31, 41, 55, 0.92);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-2: #34d399;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(96, 165, 250, 0.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(52, 211, 153, 0.10), transparent 24%),
+        linear-gradient(180deg, #020617 0%, #0b1220 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(2, 6, 23, 0.75);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      line-height: 1.1;
+    }
+
+    .title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .top-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      background: rgba(31, 41, 55, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+    }
+
+    .story {
+      padding: 28px;
+      border-right: 1px solid var(--border);
+    }
+
+    .chapter {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      background: rgba(96, 165, 250, 0.12);
+      color: #bfdbfe;
+      margin-bottom: 16px;
+    }
+
+    .story h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+    }
+
+    .story p {
+      margin: 0;
+      line-height: 1.75;
+      white-space: pre-line;
+      color: var(--text);
+      font-size: 1.02rem;
+    }
+
+    .choices {
+      margin-top: 24px;
+      display: grid;
+      gap: 12px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .choice-btn,
+    .action-btn {
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .choice-btn:hover,
+    .choice-btn:focus-visible,
+    .action-btn:hover,
+    .action-btn:focus-visible {
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .choice-btn:hover,
+    .choice-btn:focus-visible {
+      background: #273449;
+    }
+
+    .sidebar {
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+      background: rgba(2, 6, 23, 0.24);
+    }
+
+    .panel {
+      background: rgba(31, 41, 55, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .tag-list,
+    .history-list,
+    .character-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .tag {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .character-card {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+    }
+
+    .character-card strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .meter {
+      height: 8px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    .meter > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 12px 14px;
+      color: white;
+      font-weight: 700;
+      background: var(--accent);
+    }
+
+    .action-btn.secondary { background: #475569; }
+    .action-btn.warn { background: var(--warn); color: #111827; }
+    .action-btn.danger { background: var(--danger); }
+
+    .footer {
+      padding: 0 28px 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    code {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 930px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .story {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="title">
+        <h1>FBI Bullpen: First Case</h1>
+        <p>You are a rookie detective assigned to an FBI bullpen on your first major investigation.</p>
+      </div>
+      <div class="top-stats">
+        <div class="pill">Clues: <span id="clueCount">0</span></div>
+        <div class="pill">Progress: <span id="stepCount">0</span></div>
+        <div class="pill">Endings Found: <span id="endingCount">0</span>/6</div>
+      </div>
+    </header>
+
+    <section class="layout">
+      <section class="story">
+        <div class="chapter" id="chapterLabel">Chapter</div>
+        <h2 id="sceneTitle"></h2>
+        <p id="sceneText"></p>
+        <div class="choices" id="choices"></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel">
+          <h3>Collected Clues</h3>
+          <div class="tag-list" id="cluesPanel"></div>
+        </section>
+
+        <section class="panel">
+          <h3>Relationships</h3>
+          <div class="character-list" id="relationshipsPanel"></div>
+        </section>
+
+        <section class="panel">
+          <h3>Known Backstories</h3>
+          <div class="tag-list" id="backstoryPanel"></div>
+        </section>
+
+        <section class="panel">
+          <h3>Recent Decisions</h3>
+          <div class="history-list" id="historyPanel"></div>
+        </section>
+
+        <section class="panel">
+          <h3>Controls</h3>
+          <div class="actions">
+            <button class="action-btn" id="restartBtn">Restart Game</button>
+            <button class="action-btn secondary" id="saveBtn">Save Progress</button>
+            <button class="action-btn secondary" id="loadBtn">Load Save</button>
+            <button class="action-btn danger" id="clearBtn">Delete Save</button>
+            <button class="action-btn warn" id="resetStatsBtn">Reset Ending Tracker</button>
+          </div>
+          <p class="small">Restarting sends the player back to the opening briefing so they can make a different set of choices and reach different outcomes.</p>
+        </section>
+      </aside>
+    </section>
+
+    <div class="footer">
+      This is a single-file GitHub-friendly game. You can customize scenes in the <code>storyNodes</code> object and expand clue logic, romances, or endings.
+    </div>
+  </main>
+
+  <script>
+    const MAX_REL = 100;
+    const SAVE_KEY = 'fbi_bullpen_first_case_save';
+    const ENDINGS_KEY = 'fbi_bullpen_first_case_endings';
+
+    const initialState = () => ({
+      currentNode: 'start',
+      steps: 0,
+      clues: [],
+      history: [],
+      backstories: [],
+      endingsFound: JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]'),
+      relationships: {
+        agentVasquez: 50,
+        agentMercer: 50,
+        analystCho: 50,
+        agentBell: 50,
+        vasquezMercer: 65
+      },
+      flags: {
+        trustedVasquez: false,
+        trustedMercer: false,
+        encouragedRomance: false,
+        underminedRomance: false,
+        protectedCho: false,
+        accusedBell: false,
+        foundLedger: false,
+        foundBadgePhoto: false,
+        foundWireTransfer: false,
+        foundMoleEvidence: false,
+        solvedCase: false
+      }
+    });
+
+    const relationshipMeta = {
+      agentVasquez: {
+        name: 'SSA Elena Vasquez',
+        role: 'Your direct superior. Controlled, brilliant, once took a corruption case so personally it nearly ended her career.'
+      },
+      agentMercer: {
+        name: 'Supervisory Agent Noah Mercer',
+        role: 'Operations lead. Charismatic, politically careful, and quietly carrying the fallout of a failed hostage extraction.'
+      },
+      analystCho: {
+        name: 'Mina Cho',
+        role: 'Digital intelligence analyst. Grew up moving between military bases and trusts data more than people.'
+      },
+      agentBell: {
+        name: 'Owen Bell',
+        role: 'Field agent and office favorite. Former local cop with a spotless reputation and something to prove.'
+      },
+      vasquezMercer: {
+        name: 'Vasquez ↔ Mercer',
+        role: 'Your two superiors are secretly involved. Your decisions can strengthen or fracture their relationship.'
+      }
+    };
+
+    const storyNodes = {
+      start: {
+        chapter: 'Opening Briefing',
+        title: 'Day One in the Bullpen',
+        text: `The FBI bullpen hums with phones, fluorescent lights, and controlled panic. It is your first morning as a rookie detective assigned to a joint federal task force.
+
+A confidential informant known as ORPHEUS was supposed to deliver evidence on an internal leak tied to a defense contractor, Blackridge Systems. Instead, the informant was found dead in a motel outside D.C., and the evidence is missing.
+
+Senior Supervisory Agent Elena Vasquez gives you a precise look over a stack of files. Noah Mercer, her fellow supervisor, leans against a desk with a coffee he has forgotten to drink. Their professionalism is airtight, but even you can tell there is something personal under the surface.
+
+"Welcome to the bullpen," Vasquez says. "Try not to drown on your first case."`,
+        choices: [
+          {
+            text: 'Volunteer to review the crime scene file with Vasquez.',
+            next: 'crime_scene',
+            effect: {
+              history: 'You aligned yourself with Vasquez at the start.',
+              rel: { agentVasquez: 8, agentMercer: -2 }
+            }
+          },
+          {
+            text: 'Ask Mercer to walk you through task-force politics before you touch evidence.',
+            next: 'mercer_intro',
+            effect: {
+              history: 'You asked Mercer for the unofficial version first.',
+              rel: { agentMercer: 8, agentVasquez: -2 }
+            }
+          },
+          {
+            text: 'Sit with analyst Mina Cho and build a timeline from raw intel.',
+            next: 'cho_intro',
+            effect: {
+              history: 'You started with data and earned Cho’s attention.',
+              rel: { analystCho: 10 }
+            }
+          }
+        ]
+      },
+
+      mercer_intro: {
+        chapter: 'Act I',
+        title: 'Politics Before Evidence',
+        text: `Mercer waves you toward an empty desk and lowers his voice.
+
+"Everyone here thinks the leak is about money," he says. "Maybe it is. But people also leak to bury mistakes. Blackridge built a targeting platform for the Bureau. Someone inside our orbit has been feeding them sealed case movement."
+
+He taps a personnel file on Agent Owen Bell. "Bell found the body. He also called it in so fast it almost looked rehearsed. Don’t fixate yet. Just keep your eyes open."
+
+When Vasquez passes by, Mercer straightens. She does not look at him, but something unspoken flashes between them anyway.`,
+        backstory: ['Mercer once lost an asset in a bad hostage extraction and now overcompensates with control.'],
+        choices: [
+          {
+            text: 'Press Mercer on his history with Vasquez.',
+            next: 'relationship_hint',
+            effect: {
+              history: 'You poked at the tension between your bosses.',
+              rel: { agentMercer: 4, vasquezMercer: -3 }
+            }
+          },
+          {
+            text: 'Take the Bell lead seriously and inspect the crime scene file.',
+            next: 'crime_scene',
+            effect: { history: 'You followed Mercer’s suspicion toward Bell.' }
+          },
+          {
+            text: 'Ignore the gossip and head to digital for hard evidence.',
+            next: 'cho_intro',
+            effect: { history: 'You chose evidence over office politics.', rel: { analystCho: 4 } }
+          }
+        ]
+      },
+
+      cho_intro: {
+        chapter: 'Act I',
+        title: 'The Quietest Desk in the Room',
+        text: `Mina Cho’s workstation is a fortress of monitors and sticky notes. She does not look up immediately.
+
+"ORPHEUS scrubbed their own trail," she says. "Which means they were either disciplined or terrified. Maybe both."
+
+She finally glances your way. "Most people in this room think I’m cold. I’m not. I just like facts more than apologies."
+
+On one monitor, an encrypted transfer pings between a shell charity and an offshore account linked to Blackridge subcontractors.`,
+        backstory: ['Mina Cho spent her childhood relocating between military bases, which made her loyal to institutions but wary of intimacy.'],
+        choices: [
+          {
+            text: 'Ask Cho to teach you how to trace the transfer instead of taking over.',
+            next: 'financial_trail',
+            effect: {
+              history: 'You respected Cho’s expertise and worked beside her.',
+              rel: { analystCho: 8 }
+            }
+          },
+          {
+            text: 'Grab the transfer data and rush it to Vasquez yourself.',
+            next: 'vasquez_brief',
+            effect: {
+              history: 'You took Cho’s data straight to command.',
+              rel: { analystCho: -5, agentVasquez: 5 }
+            }
+          },
+          {
+            text: 'Ask Cho what she thinks about Mercer and Vasquez.',
+            next: 'relationship_hint',
+            effect: {
+              history: 'You tested Cho with a personal question.',
+              rel: { analystCho: 2, vasquezMercer: -2 }
+            }
+          }
+        ]
+      },
+
+      relationship_hint: {
+        chapter: 'Act I',
+        title: 'What Everybody Knows Quietly',
+        text: `You ask the question carefully. The answer comes in fragments depending on who you asked first, but the shape is the same.
+
+Vasquez and Mercer have a history that is very much present tense. They keep it buried under work. In a place built on chain-of-command, that kind of relationship is dangerous even when it is genuine.
+
+Now the stress of the ORPHEUS case is turning every glance between them into evidence.`,
+        choices: [
+          {
+            text: 'Protect their secret and focus back on the case.',
+            next: 'crime_scene',
+            effect: {
+              history: 'You chose discretion.',
+              rel: { vasquezMercer: 8, agentVasquez: 2, agentMercer: 2 },
+              flags: { encouragedRomance: true }
+            }
+          },
+          {
+            text: 'Use the tension to test whether either of them is hiding something.',
+            next: 'crime_scene',
+            effect: {
+              history: 'You treated their relationship as leverage.',
+              rel: { vasquezMercer: -10, agentVasquez: -3, agentMercer: -3 },
+              flags: { underminedRomance: true }
+            }
+          }
+        ]
+      },
+
+      crime_scene: {
+        chapter: 'Act I',
+        title: 'The Motel Room',
+        text: `The crime scene photos are clean in the unsettling way only staged scenes are clean. ORPHEUS is dead in a motel chair, laptop gone, burner phone shattered.
+
+Three details stand out:
+1. A coffee cup from the bullpen’s preferred café chain.
+2. A partial shoe print with a split heel.
+3. A reflection in the motel television showing a badge clipped to someone’s belt — not enough to identify, just enough to haunt you.
+
+Bell arrives with a fresh evidence envelope and too many answers for questions you have not asked.`,
+        choices: [
+          {
+            text: 'Interview Bell immediately and watch his reaction.',
+            next: 'bell_interview',
+            effect: {
+              history: 'You put Bell under pressure at once.',
+              rel: { agentBell: -4 }
+            }
+          },
+          {
+            text: 'Send the shoe print and cup through Cho before talking to anyone.',
+            next: 'forensics',
+            effect: {
+              history: 'You prioritized trace evidence first.',
+              rel: { analystCho: 5 }
+            }
+          },
+          {
+            text: 'Show the badge reflection to Vasquez privately.',
+            next: 'vasquez_brief',
+            effect: {
+              history: 'You trusted Vasquez with the most sensitive clue.',
+              rel: { agentVasquez: 6 },
+              clues: ['Badge Reflection Photo'],
+              flags: { foundBadgePhoto: true, trustedVasquez: true }
+            }
+          }
+        ]
+      },
+
+      bell_interview: {
+        chapter: 'Act II',
+        title: 'The Agent Who Found the Body',
+        text: `Bell answers smoothly at first. Too smoothly.
+
+He says he checked in on ORPHEUS after a missed meeting, found the body, called it in. He claims he never entered the room fully, but the split heel in the photo suggests someone with Bureau-grade field boots crossed farther inside.
+
+Then Bell sees the café cup photo and his expression tightens by half a second.`,
+        backstory: ['Owen Bell was a decorated local detective before joining the Bureau, and he is desperate not to be seen as the weak link among federal agents.'],
+        choices: [
+          {
+            text: 'Confront Bell with the contradiction and push hard.',
+            next: 'bell_crack',
+            effect: {
+              history: 'You pushed Bell past his prepared script.',
+              rel: { agentBell: -10 },
+              flags: { accusedBell: true }
+            }
+          },
+          {
+            text: 'Back off and pretend you believe him to keep him comfortable.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You let Bell think he was safe.',
+              rel: { agentBell: 4 }
+            }
+          },
+          {
+            text: 'Ask about Mercer and Vasquez instead, watching what makes Bell nervous.',
+            next: 'bell_gossip',
+            effect: {
+              history: 'You used office dynamics to test Bell.',
+              rel: { agentBell: -2, vasquezMercer: -4 }
+            }
+          }
+        ]
+      },
+
+      bell_gossip: {
+        chapter: 'Act II',
+        title: 'A Weaponized Rumor',
+        text: `Bell relaxes when the topic shifts. Too much.
+
+He claims the bullpen is compromised by favoritism and implies Mercer protects Vasquez because of their relationship. It lands almost perfectly, like a narrative he has rehearsed.
+
+That makes it useful. It also makes it dangerous.`,
+        choices: [
+          {
+            text: 'Repeat Bell’s insinuation to Internal Affairs.',
+            next: 'internal_affairs',
+            effect: {
+              history: 'You escalated the rumor upward.',
+              rel: { agentVasquez: -12, agentMercer: -12, vasquezMercer: -15 },
+              flags: { underminedRomance: true }
+            }
+          },
+          {
+            text: 'Keep Bell talking until he slips on actual facts.',
+            next: 'bell_crack',
+            effect: {
+              history: 'You ignored the gossip and waited for evidence.',
+              rel: { agentBell: -5 }
+            }
+          },
+          {
+            text: 'Take the rumor to Mercer privately and warn him.',
+            next: 'mercer_warning',
+            effect: {
+              history: 'You warned Mercer the relationship could become collateral.',
+              rel: { agentMercer: 7, vasquezMercer: 4 },
+              flags: { encouragedRomance: true, trustedMercer: true }
+            }
+          }
+        ]
+      },
+
+      forensics: {
+        chapter: 'Act II',
+        title: 'Pattern Recognition',
+        text: `Cho runs the café cup through a quiet procurement check. The order was placed from a mobile app registered to a prepaid phone bought near Quantico.
+
+The shoe print matches a limited-issue tactical boot distributed to the task force after a warehouse raid two months earlier.
+
+Cho leans back. "So either the killer is one of ours, or they want us to think that. My money is on the first option."`,
+        choices: [
+          {
+            text: 'Ask Cho to pull building access logs for the bullpen.',
+            next: 'access_logs',
+            effect: {
+              history: 'You trusted Cho to quietly widen the circle.',
+              rel: { analystCho: 6 }
+            }
+          },
+          {
+            text: 'Take the findings straight to Mercer for tactical support.',
+            next: 'mercer_warning',
+            effect: {
+              history: 'You brought Mercer into the evidence loop.',
+              rel: { agentMercer: 6 }
+            }
+          },
+          {
+            text: 'Show Vasquez and ask who had access to those boots.',
+            next: 'vasquez_brief',
+            effect: {
+              history: 'You treated Vasquez as your command anchor.',
+              rel: { agentVasquez: 6 }
+            }
+          }
+        ]
+      },
+
+      vasquez_brief: {
+        chapter: 'Act II',
+        title: 'Under Vasquez’s Eye',
+        text: `Vasquez listens without interrupting, which is somehow more intense than being questioned.
+
+When you finish, she opens an old disciplinary record and slides it across the desk. Agent Bell once reported misconduct inside a local narcotics unit before he joined the Bureau. It made him enemies, but it also gave him a taste for controlled leaks and internal games.
+
+Then her expression changes for a moment. "Mercer will want to move fast," she says. "Sometimes too fast."`,
+        backstory: ['Elena Vasquez nearly lost her career years ago after exposing corruption inside a unit she loved. She does not confuse loyalty with silence anymore.'],
+        choices: [
+          {
+            text: 'Ask if she trusts Mercer completely.',
+            next: 'vasquez_mercer_talk',
+            effect: {
+              history: 'You asked Vasquez the question nobody asks directly.',
+              rel: { agentVasquez: 4, vasquezMercer: -2 }
+            }
+          },
+          {
+            text: 'Stay on the evidence and ask for permission to dig into Bell.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You kept the conversation professional and case-focused.',
+              rel: { agentVasquez: 5 }
+            }
+          },
+          {
+            text: 'Tell her you think someone is trying to use their relationship against them.',
+            next: 'vasquez_mercer_talk',
+            effect: {
+              history: 'You warned Vasquez the romance was becoming part of the battlefield.',
+              rel: { agentVasquez: 7, vasquezMercer: 7 },
+              flags: { encouragedRomance: true }
+            }
+          }
+        ]
+      },
+
+      mercer_warning: {
+        chapter: 'Act II',
+        title: 'Mercer Stops Smiling',
+        text: `Mercer reads the evidence summary and the charm drains out of him.
+
+"If Bell is dirty, he is not working alone," he says. "Blackridge doesn’t buy one agent. It buys a corridor."
+
+When you mention the personal rumor, Mercer finally sits down. "Elena and I made choices," he says carefully. "That does not make the case less real. But it does make us easier to hit."`,
+        choices: [
+          {
+            text: 'Tell Mercer to be honest with Vasquez before the case tears them apart.',
+            next: 'vasquez_mercer_talk',
+            effect: {
+              history: 'You pushed Mercer toward honesty.',
+              rel: { agentMercer: 8, vasquezMercer: 10 },
+              flags: { encouragedRomance: true }
+            }
+          },
+          {
+            text: 'Advise Mercer to distance himself from Vasquez publicly.',
+            next: 'vasquez_mercer_talk',
+            effect: {
+              history: 'You told Mercer to protect the case by pulling away.',
+              rel: { agentMercer: 4, agentVasquez: -4, vasquezMercer: -12 },
+              flags: { underminedRomance: true }
+            }
+          },
+          {
+            text: 'Set the personal issue aside and ask for a covert interview plan for Bell.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You kept Mercer focused on operations.',
+              rel: { agentMercer: 5 }
+            }
+          }
+        ]
+      },
+
+      vasquez_mercer_talk: {
+        chapter: 'Act III',
+        title: 'Glass Walls, Thin Secrets',
+        text: `You catch a fragment of conversation through the conference room glass.
+
+Vasquez: "We can’t keep pretending the pressure isn’t changing how we work."
+Mercer: "I know."
+Vasquez: "Knowing isn’t the same as choosing."
+
+You have a chance to intervene, quietly or recklessly. What you do here will ripple through the investigation.`,
+        choices: [
+          {
+            text: 'Interrupt and hand them the evidence, forcing them to work together in the open.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You forced transparency and kept them aligned on the case.',
+              rel: { agentVasquez: 5, agentMercer: 5, vasquezMercer: 10 }
+            }
+          },
+          {
+            text: 'Leave them alone and cover for them when others start asking questions.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You protected their privacy from the rest of the bullpen.',
+              rel: { agentVasquez: 4, agentMercer: 4, vasquezMercer: 8 }
+            }
+          },
+          {
+            text: 'Tell Internal Affairs they may be compromising each other.',
+            next: 'internal_affairs',
+            effect: {
+              history: 'You formally escalated the relationship issue.',
+              rel: { agentVasquez: -15, agentMercer: -15, vasquezMercer: -20 },
+              flags: { underminedRomance: true }
+            }
+          }
+        ]
+      },
+
+      access_logs: {
+        chapter: 'Act III',
+        title: 'Badges and Blind Spots',
+        text: `Cho finds a gap in the bullpen access logs during the same hour ORPHEUS’s phone went dark. One ID badge accessed the supply corridor, then vanished from the system for six minutes.
+
+The badge belongs to Owen Bell.
+
+But there is more: a deleted outbound file transfer from a bullpen terminal assigned to a rotating supervisor station. That means Bell may have had help — or a scapegoat lined up.`,
+        choices: [
+          {
+            text: 'Pull printer records and look for hard-copy evidence someone tried to remove.',
+            next: 'ledger_discovery',
+            effect: {
+              history: 'You widened the search into the paper trail.',
+              rel: { analystCho: 5 }
+            }
+          },
+          {
+            text: 'Take Bell in now before he can run.',
+            next: 'raid_prep',
+            effect: {
+              history: 'You wanted speed over certainty.',
+              rel: { agentMercer: 3, agentVasquez: -1 }
+            }
+          },
+          {
+            text: 'Keep watching Bell and bait the real handler out.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You decided Bell might be bait, not the top layer.',
+              rel: { agentVasquez: 3, analystCho: 3 }
+            }
+          }
+        ]
+      },
+
+      ledger_discovery: {
+        chapter: 'Act III',
+        title: 'The Printed Ledger',
+        text: `The printer logs lead to a shredded packet recovered from secure disposal. Cho reconstructs enough pages to reveal coded payments, meeting dates, and initials tied to Blackridge shell vendors.
+
+One page includes a hand-marked notation: "N.M. cleared movement".
+
+That could point to Noah Mercer — or to a forged effort to frame him.`,
+        choices: [
+          {
+            text: 'Confront Mercer privately with the ledger.',
+            next: 'mercer_confrontation',
+            effect: {
+              history: 'You showed Mercer the evidence before anyone else.',
+              clues: ['Shredded Payment Ledger'],
+              flags: { foundLedger: true, foundMoleEvidence: true },
+              rel: { agentMercer: 4 }
+            }
+          },
+          {
+            text: 'Take the ledger to Vasquez and ask whether Mercer is being framed.',
+            next: 'vasquez_mole',
+            effect: {
+              history: 'You trusted Vasquez with the ledger and the risk it carried.',
+              clues: ['Shredded Payment Ledger'],
+              flags: { foundLedger: true, foundMoleEvidence: true },
+              rel: { agentVasquez: 6 }
+            }
+          },
+          {
+            text: 'Hide the ledger for now and look for financial corroboration with Cho.',
+            next: 'financial_trail',
+            effect: {
+              history: 'You delayed confrontation until the ledger could be verified.',
+              clues: ['Shredded Payment Ledger'],
+              flags: { foundLedger: true },
+              rel: { analystCho: 5 }
+            }
+          }
+        ]
+      },
+
+      financial_trail: {
+        chapter: 'Act III',
+        title: 'Money Is a Better Witness',
+        text: `Cho traces the offshore account into a domestic consulting firm used to disguise payouts. A wire transfer lands the day before ORPHEUS died.
+
+The recipient is not Bell. It is Bell’s brother-in-law, a warehouse manager at Blackridge.
+
+Cho exhales slowly. "That’s not proof Bell killed anyone. But it is proof he is inside their gravity."`,
+        choices: [
+          {
+            text: 'Collect the wire records as formal evidence and move on Bell.',
+            next: 'raid_prep',
+            effect: {
+              history: 'You turned the money trail into a formal strike package.',
+              clues: ['Wire Transfer to Bell Family Shell'],
+              flags: { foundWireTransfer: true },
+              rel: { analystCho: 7 }
+            }
+          },
+          {
+            text: 'Ask Cho to keep this off-book until you can tie it to the murder.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You kept the financial evidence quiet a little longer.',
+              clues: ['Wire Transfer to Bell Family Shell'],
+              flags: { foundWireTransfer: true, protectedCho: true },
+              rel: { analystCho: 8 }
+            }
+          },
+          {
+            text: 'Show Mercer the wire and see whether the ledger note changes meaning.',
+            next: 'mercer_confrontation',
+            effect: {
+              history: 'You cross-tested the ledger against the money trail.',
+              clues: ['Wire Transfer to Bell Family Shell'],
+              flags: { foundWireTransfer: true },
+              rel: { agentMercer: 4 }
+            }
+          }
+        ]
+      },
+
+      mercer_confrontation: {
+        chapter: 'Act IV',
+        title: 'The Initials',
+        text: `Mercer reads the ledger note twice and then laughs once without humor.
+
+"N.M. isn’t me," he says. "It’s a movement code: Night Maintenance. Bell used facility windows during cleaning cycles. He would know the corridor blind spots because I approved the schedule matrix months ago."
+
+He rubs a hand over his face. "If this leaks the wrong way, Elena goes down with me whether she touched it or not."`,
+        choices: [
+          {
+            text: 'Believe Mercer and bring Vasquez in immediately.',
+            next: 'vasquez_mole',
+            effect: {
+              history: 'You chose trust and pulled the supervisors together.',
+              rel: { agentMercer: 8, agentVasquez: 4, vasquezMercer: 8 },
+              flags: { trustedMercer: true }
+            }
+          },
+          {
+            text: 'Keep Mercer isolated until you verify his explanation.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You treated Mercer as a possible suspect until proven otherwise.',
+              rel: { agentMercer: -8, vasquezMercer: -5 }
+            }
+          },
+          {
+            text: 'Tell Mercer to step aside and let you and Cho finish the case.',
+            next: 'bullpen_return',
+            effect: {
+              history: 'You cut Mercer out of the center of the investigation.',
+              rel: { agentMercer: -6, analystCho: 4 }
+            }
+          }
+        ]
+      },
+
+      vasquez_mole: {
+        chapter: 'Act IV',
+        title: 'Choosing Who to Trust',
+        text: `Vasquez hears everything and says almost nothing for a long moment.
+
+Finally: "Bell is involved. The question is whether he is the leak, the killer, or just the courier."
+
+She points to the badge reflection. The angle is wrong for Bell’s height. Someone else was in that motel room. Maybe someone Bell was protecting. Maybe someone inside command.
+
+The room goes still. You now have enough to shape the endgame.`,
+        choices: [
+          {
+            text: 'Build a controlled sting in the bullpen and let Bell contact his partner.',
+            next: 'sting_setup',
+            effect: {
+              history: 'You chose patience and a live trap.',
+              rel: { agentVasquez: 5, agentMercer: 3 }
+            }
+          },
+          {
+            text: 'Arrest Bell immediately and force the conspiracy to react.',
+            next: 'raid_prep',
+            effect: {
+              history: 'You moved directly on Bell with what you had.',
+              rel: { agentVasquez: 2, agentMercer: 2 }
+            }
+          },
+          {
+            text: 'Leak false intel through the supervisors and see where it surfaces.',
+            next: 'sting_setup',
+            effect: {
+              history: 'You turned the bullpen itself into a test.',
+              rel: { agentVasquez: 3, agentMercer: 3, vasquezMercer: 3 }
+            }
+          }
+        ]
+      },
+
+      bullpen_return: {
+        chapter: 'Act III',
+        title: 'Everything Feels Personal Now',
+        text: `Back in the bullpen, the case has infected the room. People lower voices when Mercer walks by. Vasquez becomes impossible to read. Cho keeps working, but her jaw is tight. Bell jokes too much.
+
+You are no longer deciding what to investigate. You are deciding who this investigation turns people into.`,
+        choices: [
+          {
+            text: 'Partner closely with Cho and verify the financial trail.',
+            next: 'financial_trail',
+            effect: {
+              history: 'You grounded yourself in Cho’s evidence chain.',
+              rel: { analystCho: 5 }
+            }
+          },
+          {
+            text: 'Push Bell again and see if he breaks under renewed pressure.',
+            next: 'bell_crack',
+            effect: {
+              history: 'You returned to Bell before he could reset.',
+              rel: { agentBell: -6 }
+            }
+          },
+          {
+            text: 'Force Vasquez and Mercer into the same room with the evidence.',
+            next: 'vasquez_mercer_talk',
+            effect: {
+              history: 'You decided the truth needed everyone present.',
+              rel: { agentVasquez: 2, agentMercer: 2 }
+            }
+          }
+        ]
+      },
+
+      bell_crack: {
+        chapter: 'Act IV',
+        title: 'The Slip',
+        text: `Bell keeps denying until you mention the motel television reflection.
+
+Then he says, "You can’t prove who was standing behind me." He freezes immediately after saying it.
+
+Behind me.
+
+He just placed himself inside the room.
+
+A minute later he asks for counsel and stops talking. But you have what you needed: Bell lied.`,
+        choices: [
+          {
+            text: 'Use Bell’s slip as probable cause and prep an arrest operation.',
+            next: 'raid_prep',
+            effect: {
+              history: 'You turned Bell’s mistake into an operational opening.',
+              clues: ['Bell Places Himself Inside the Motel Room'],
+              flags: { foundMoleEvidence: true }
+            }
+          },
+          {
+            text: 'Keep Bell under surveillance and wait for him to reach his partner.',
+            next: 'sting_setup',
+            effect: {
+              history: 'You let Bell remain free long enough to lead you upward.',
+              clues: ['Bell Places Himself Inside the Motel Room'],
+              flags: { foundMoleEvidence: true }
+            }
+          }
+        ]
+      },
+
+      internal_affairs: {
+        chapter: 'Act IV',
+        title: 'Administrative Detonation',
+        text: `Internal Affairs arrives like weather. Vasquez and Mercer are separated for questioning. The bullpen fractures instantly.
+
+Bell looks concerned in exactly the way a guilty man practicing innocence would.
+
+You may have exposed a real vulnerability — but you have also handed the leak breathing room.`,
+        choices: [
+          {
+            text: 'Use the chaos to investigate Bell without oversight.',
+            next: 'raid_prep',
+            effect: {
+              history: 'You exploited the administrative chaos to move on Bell.',
+              rel: { agentBell: -4 }
+            }
+          },
+          {
+            text: 'Try to repair trust with Cho and salvage the evidence chain.',
+            next: 'financial_trail',
+            effect: {
+              history: 'You tried to save the case through evidence, not politics.',
+              rel: { analystCho: 6 }
+            }
+          },
+          {
+            text: 'Double down and accuse Mercer directly as the mole.',
+            next: 'ending_wrong_accusation',
+            effect: {
+              history: 'You made Mercer the center of the accusation.'
+            }
+          }
+        ]
+      },
+
+      sting_setup: {
+        chapter: 'Act V',
+        title: 'The Trap in the Bullpen',
+        text: `A false briefing packet is seeded into the bullpen system: a claim that a surviving ORPHEUS backup drive has been recovered and is moving tonight.
+
+Only a handful of people know. Bell is one. Vasquez and Mercer are the others unless you cut one of them out.
+
+By midnight, someone tries to access the transfer route from a supervisor terminal. Cho traces the intrusion live. Bell moves toward the garage. Another shadow heads for the evidence elevator.`,
+        choices: [
+          {
+            text: 'Chase Bell yourself and trust Cho to identify the second person.',
+            next: 'final_choice',
+            effect: {
+              history: 'You took the field pursuit and left the technical read to Cho.',
+              rel: { analystCho: 4 }
+            }
+          },
+          {
+            text: 'Follow the second shadow and leave Bell to Mercer.',
+            next: 'final_choice',
+            effect: {
+              history: 'You gambled that Bell was not the top layer.',
+              rel: { agentMercer: 4 }
+            }
+          },
+          {
+            text: 'Keep everyone coordinated through Vasquez and do not split.',
+            next: 'final_choice',
+            effect: {
+              history: 'You chose command discipline over instinct.',
+              rel: { agentVasquez: 5 }
+            }
+          }
+        ]
+      },
+
+      raid_prep: {
+        chapter: 'Act V',
+        title: 'Operation Window',
+        text: `A warrant package goes together fast. Bell’s apartment, his vehicle, and a Blackridge storage unit are all on the board.
+
+You have to choose where your own attention goes. This will shape whether you solve the murder, the leak, both, or neither.`,
+        choices: [
+          {
+            text: 'Hit Bell’s apartment for personal records and electronics.',
+            next: 'final_choice',
+            effect: {
+              history: 'You prioritized Bell’s personal life for leverage.'
+            }
+          },
+          {
+            text: 'Hit the Blackridge storage unit for corporate evidence.',
+            next: 'final_choice',
+            effect: {
+              history: 'You went after the conspiracy structure, not just the man.'
+            }
+          },
+          {
+            text: 'Stay in the bullpen and watch who panics when the warrants go live.',
+            next: 'final_choice',
+            effect: {
+              history: 'You treated the bullpen itself as the last crime scene.'
+            }
+          }
+        ]
+      },
+
+      final_choice: {
+        chapter: 'Endgame',
+        title: 'Who Pays for the Truth',
+        text: `The case converges fast.
+
+Bell is involved. That much is real. The remaining question is whether you have enough to expose the entire Blackridge channel and protect the people worth protecting — or whether your choices have left too many fractures inside the bullpen.
+
+You need to make your closing move.`,
+        choices: [
+          {
+            text: 'Build the full case carefully and name Bell as the killer and courier only if the clues support it.',
+            next: 'resolve_casecareful'
+          },
+          {
+            text: 'Trade Bell a deal in exchange for the name of the higher mole.',
+            next: 'resolve_deal'
+          },
+          {
+            text: 'Go public fast with everything, even the rumor about Vasquez and Mercer.',
+            next: 'resolve_expose_all'
+          }
+        ]
+      },
+
+      resolve_casecareful: {
+        resolver: true,
+        resolve(state) {
+          const hasCoreCase = state.clues.includes('Shredded Payment Ledger') || state.flags.foundWireTransfer || state.flags.foundMoleEvidence;
+          const romanceStrong = state.relationships.vasquezMercer >= 70;
+          const trustStrong = state.relationships.agentVasquez >= 55 || state.relationships.agentMercer >= 55;
+
+          if (hasCoreCase && state.flags.foundWireTransfer && state.flags.foundMoleEvidence) {
+            state.flags.solvedCase = true;
+            if (romanceStrong && trustStrong) return 'ending_true_solve';
+            return 'ending_solved_but_costly';
+          }
+          return 'ending_partial_failure';
+        }
+      },
+
+      resolve_deal: {
+        resolver: true,
+        resolve(state) {
+          if (state.flags.accusedBell || state.flags.foundWireTransfer || state.flags.foundMoleEvidence) {
+            if (state.relationships.agentBell > 40) {
+              return 'ending_bell_deal';
+            }
+            return 'ending_solved_but_costly';
+          }
+          return 'ending_partial_failure';
+        }
+      },
+
+      resolve_expose_all: {
+        resolver: true,
+        resolve(state) {
+          if (state.relationships.vasquezMercer < 45 || state.flags.underminedRomance) {
+            return 'ending_burned_bullpen';
+          }
+          return 'ending_true_solve';
+        }
+      },
+
+      ending_true_solve: {
+        chapter: 'Ending',
+        title: 'Case Closed, Mostly Intact',
+        text: `You build the case the hard way. Bell handled the courier work and entered the motel room after ORPHEUS was already under pressure from Blackridge. The higher conspiracy runs through contractors and compromised logistics channels, not through Mercer.
+
+The arrest package sticks. The murder count survives scrutiny. Blackridge loses its shield inside the Bureau.
+
+Vasquez and Mercer do not walk out of the case untouched, but they walk out together and honest about what they are to each other. Cho starts saving you a seat before briefings. For a rookie on day one, that counts as its own medal.`,
+        ending: 'Case Closed, Mostly Intact'
+      },
+
+      ending_solved_but_costly: {
+        chapter: 'Ending',
+        title: 'Solved at a Price',
+        text: `You solve enough of the mystery to break the operation. Bell goes down, the money trail holds, and Blackridge loses a key asset pipeline.
+
+But the bullpen does not come through clean. Trust is shredded. Vasquez and Mercer separate under pressure, whether temporarily or for good. Cho congratulates you with tired eyes, the kind that say winning and damage are not opposites.
+
+You got justice. You did not get grace.`,
+        ending: 'Solved at a Price'
+      },
+
+      ending_bell_deal: {
+        chapter: 'Ending',
+        title: 'The Devil’s Bargain',
+        text: `Bell talks when you offer him a narrower future. He gives you names, transfer windows, and enough Blackridge infrastructure to trigger a deeper federal sweep.
+
+But he never fully answers for ORPHEUS. Maybe he killed the informant. Maybe he only delivered them into someone else’s hands.
+
+The case expands, your career accelerates, and the bullpen never looks at you quite the same way again. Cho calls it strategic. Vasquez calls it necessary. Mercer does not call it anything.`,
+        ending: 'The Devil’s Bargain'
+      },
+
+      ending_burned_bullpen: {
+        chapter: 'Ending',
+        title: 'Scorched Office',
+        text: `You go public with everything before the structure can hold it.
+
+The leak story breaks. So does the relationship between Vasquez and Mercer. Bell uses the confusion to destroy part of the evidence trail before he is contained. Blackridge loses ground, but not enough. Internal Affairs swallows the bullpen whole.
+
+You become known as the rookie who brought sunlight and wildfire in the same hand.`,
+        ending: 'Scorched Office'
+      },
+
+      ending_wrong_accusation: {
+        chapter: 'Ending',
+        title: 'The Wrong Mole',
+        text: `You make Mercer the center of the case before the evidence can bear the weight.
+
+By the time Bell is exposed, the task force is too fractured to land the full conspiracy cleanly. Mercer is cleared eventually, but not before his reputation and his relationship with Vasquez are gutted.
+
+The Bureau remembers the mistake longer than it remembers your instincts.`,
+        ending: 'The Wrong Mole'
+      },
+
+      ending_partial_failure: {
+        chapter: 'Ending',
+        title: 'The One Who Got Away',
+        text: `You get pieces, not the whole picture. Bell slips through a crack, or Blackridge burns key records before you can lock them down. ORPHEUS becomes another dead source people mention in training slides.
+
+The case stays open. The bullpen learns your name anyway — not because you won, but because you stayed standing long enough to understand how hard winning here actually is.
+
+You can restart from the beginning and chase the clues differently.`,
+        ending: 'The One Who Got Away'
+      }
+    };
+
+    const chapterLabel = document.getElementById('chapterLabel');
+    const sceneTitle = document.getElementById('sceneTitle');
+    const sceneText = document.getElementById('sceneText');
+    const choicesEl = document.getElementById('choices');
+    const clueCount = document.getElementById('clueCount');
+    const stepCount = document.getElementById('stepCount');
+    const endingCount = document.getElementById('endingCount');
+    const cluesPanel = document.getElementById('cluesPanel');
+    const relationshipsPanel = document.getElementById('relationshipsPanel');
+    const backstoryPanel = document.getElementById('backstoryPanel');
+    const historyPanel = document.getElementById('historyPanel');
+
+    let state = initialState();
+
+    function uniquePush(arr, value) {
+      if (value && !arr.includes(value)) arr.push(value);
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function applyEffect(effect = {}) {
+      if (effect.history) {
+        state.history.unshift(effect.history);
+        state.history = state.history.slice(0, 8);
+      }
+
+      if (effect.clues) {
+        effect.clues.forEach(clue => uniquePush(state.clues, clue));
+      }
+
+      if (effect.backstories) {
+        effect.backstories.forEach(item => uniquePush(state.backstories, item));
+      }
+
+      if (effect.backstory) {
+        uniquePush(state.backstories, effect.backstory);
+      }
+
+      if (effect.rel) {
+        Object.entries(effect.rel).forEach(([key, delta]) => {
+          state.relationships[key] = clamp((state.relationships[key] || 50) + delta, 0, MAX_REL);
+        });
+      }
+
+      if (effect.flags) {
+        Object.assign(state.flags, effect.flags);
+      }
+    }
+
+    function processNodeMeta(node) {
+      if (node.backstory) node.backstory.forEach(item => uniquePush(state.backstories, item));
+      if (node.clues) node.clues.forEach(item => uniquePush(state.clues, item));
+    }
+
+    function getCurrentNode() {
+      let node = storyNodes[state.currentNode];
+      while (node && node.resolver) {
+        state.currentNode = node.resolve(state);
+        node = storyNodes[state.currentNode];
+      }
+      return node;
+    }
+
+    function render() {
+      const node = getCurrentNode();
+      processNodeMeta(node);
+
+      chapterLabel.textContent = node.chapter || 'Scene';
+      sceneTitle.textContent = node.title || '';
+      sceneText.textContent = node.text || '';
+      stepCount.textContent = String(state.steps);
+      clueCount.textContent = String(state.clues.length);
+      endingCount.textContent = String(state.endingsFound.length);
+
+      renderChoices(node);
+      renderPanels();
+
+      if (node.ending) {
+        uniquePush(state.endingsFound, node.ending);
+        localStorage.setItem(ENDINGS_KEY, JSON.stringify(state.endingsFound));
+        endingCount.textContent = String(state.endingsFound.length);
+      }
+    }
+
+    function renderChoices(node) {
+      choicesEl.innerHTML = '';
+      const choices = node.choices || [];
+
+      if (!choices.length) {
+        const restart = document.createElement('button');
+        restart.className = 'choice-btn';
+        restart.textContent = 'Play Again From The Beginning';
+        restart.addEventListener('click', restartGame);
+        choicesEl.appendChild(restart);
+        return;
+      }
+
+      choices.forEach(choice => {
+        if (choice.condition && !choice.condition(state)) return;
+
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice.text;
+        btn.addEventListener('click', () => {
+          state.steps += 1;
+          applyEffect(choice.effect);
+          state.currentNode = choice.next;
+          saveProgress(false);
+          render();
+        });
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function renderPanels() {
+      cluesPanel.innerHTML = state.clues.length
+        ? state.clues.map(clue => `<div class="tag">${escapeHtml(clue)}</div>`).join('')
+        : '<div class="small">No clues collected yet.</div>';
+
+      backstoryPanel.innerHTML = state.backstories.length
+        ? state.backstories.map(item => `<div class="tag">${escapeHtml(item)}</div>`).join('')
+        : '<div class="small">Character backstories will unlock as you build trust and ask the right questions.</div>';
+
+      historyPanel.innerHTML = state.history.length
+        ? state.history.map(item => `<div class="tag">${escapeHtml(item)}</div>`).join('')
+        : '<div class="small">Your decisions will appear here.</div>';
+
+      relationshipsPanel.innerHTML = Object.entries(relationshipMeta).map(([key, meta]) => {
+        const value = state.relationships[key] ?? 50;
+        return `
+          <div class="character-card">
+            <strong>${escapeHtml(meta.name)}</strong>
+            <div class="small">${escapeHtml(meta.role)}</div>
+            <div class="meter"><span style="width:${value}%"></span></div>
+            <div class="small">Relationship: ${value}/100</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function saveProgress(showAlert = true) {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      if (showAlert) alert('Progress saved.');
+    }
+
+    function loadProgress() {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) {
+        alert('No saved game found.');
+        return;
+      }
+
+      try {
+        const loaded = JSON.parse(raw);
+        state = {
+          ...initialState(),
+          ...loaded,
+          endingsFound: JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]')
+        };
+        render();
+      } catch (error) {
+        alert('Save data could not be loaded.');
+      }
+    }
+
+    function restartGame() {
+      const endings = JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]');
+      state = initialState();
+      state.endingsFound = endings;
+      saveProgress(false);
+      render();
+    }
+
+    function clearSave() {
+      localStorage.removeItem(SAVE_KEY);
+      alert('Saved progress deleted.');
+    }
+
+    function resetEndingTracker() {
+      localStorage.removeItem(ENDINGS_KEY);
+      state.endingsFound = [];
+      render();
+    }
+
+    document.getElementById('restartBtn').addEventListener('click', restartGame);
+    document.getElementById('saveBtn').addEventListener('click', () => saveProgress(true));
+    document.getElementById('loadBtn').addEventListener('click', loadProgress);
+    document.getElementById('clearBtn').addEventListener('click', clearSave);
+    document.getElementById('resetStatsBtn').addEventListener('click', resetEndingTracker);
+
+    render();
+  </script>
+</body>
+</html>
